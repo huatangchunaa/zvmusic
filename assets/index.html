@@ -677,7 +677,7 @@ window.addEventListener("scroll", function(){
     <div class="section-title"><div class="st"><i></i>关于</div></div>
     <div class="glass" style="overflow:hidden">
       <div class="row" onclick="checkUpdate()"><span>检查更新</span><small id="updState">›</small></div>
-      <div class="row"><span>中V音乐</span><small id="appVer">v1.57</small></div>
+      <div class="row"><span>中V音乐</span><small id="appVer">v1.58</small></div>
       <div class="row"><span>曲库</span><small id="dbInfo3">—</small></div>
       <div class="row"><span>最新收录</span><small id="dbMax">—</small></div>
     </div>
@@ -2348,13 +2348,17 @@ function lySearchDo(){
 }
 function lyPick(i){
   var r = window._lyRes; if(!r || !r[i]) return;
-  var lines = null;
-  try{ lines = JSON.parse(usdb.neteaseLyric(r[i].id) || "[]"); }catch(e){}
-  if(!lines || !lines.length){ toast("没拿到歌词"); return; }
-  LYRIC_SRC.unshift({name: "手动：" + r[i].name, lines: lines});
+  var lines = null, pick = null;
+  for(var k = i; k < r.length; k++){
+    var t = null;
+    try{ t = JSON.parse(usdb.neteaseLyric(r[k].id) || "[]"); }catch(e){ t = null; }
+    if(t && t.length){ lines = t; pick = r[k]; break; }
+  }
+  if(!lines){ toast("这几首网易云都没收录歌词，换个关键词试试"); return; }
+  LYRIC_SRC.unshift({name: "手动：" + pick.name, lines: lines});
   lyIdx = 0; applyLyric();
   try{ if(cur && cur.bvid) localStorage.setItem("ly2_" + cur.bvid, JSON.stringify(lines)); }catch(e){}
-  closeLyModal(); toast("已用「" + r[i].name + "」的歌词");
+  closeLyModal(); toast("已用「" + pick.name + "」的歌词");
 }
 
 /* ---- 默认歌姬 ---- */
@@ -3586,7 +3590,7 @@ function spStore(fr){
 })();
 
 /* ---- 软件更新 ---- */
-var APP_VER = "1.57", _updUrl = "";
+var APP_VER = "1.58", _updUrl = "";
 var GH_SRC = ["https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/",
               "https://cdn.jsdelivr.net/gh/huatangchunaa/zvmusic@master/",
               "https://ghfast.top/https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/"];
@@ -6150,10 +6154,14 @@ function lySrcManualSearch(){
 }
 function lySrcManualPick(i){
   var r = window._lySrcRes; if(!r || !r[i] || !cur) return;
-  var lines = null;
-  try{ lines = JSON.parse(usdb.neteaseLyric(r[i].id) || "[]"); }catch(e){ lines = null; }
-  if(!lines || !lines.length){ toast("没拿到歌词"); return; }
-  var src = { name: "手动：" + r[i].name, kind: "行级", lines: cleanLyricLines(lines) };
+  var lines = null, pick = null;
+  for(var k = i; k < r.length; k++){
+    var t = null;
+    try{ t = JSON.parse(usdb.neteaseLyric(r[k].id) || "[]"); }catch(e){ t = null; }
+    if(t && t.length){ lines = t; pick = r[k]; break; }
+  }
+  if(!lines){ toast("这几首网易云都没收录歌词，换个关键词试试"); return; }
+  var src = { name: "手动：" + pick.name, kind: "行级", lines: cleanLyricLines(lines) };
   LYRIC_SRC.unshift(src);
   lyIdx = 0;
   try{

@@ -1,0 +1,6 @@
+build/
+输出/
+*.apk
+*.apk.idsig
+*.local.js
+login.local.js

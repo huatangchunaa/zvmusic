@@ -662,6 +662,9 @@ window.addEventListener("scroll", function(){
     <div class="glass" style="overflow:hidden">
       <div class="row" onclick="clearCache()"><span>清除缓存<small class="rsub">WebView 图片和页面缓存</small></span><small>›</small></div>
       <div class="row" onclick="openDbUpd()"><span>更新曲库</span><small id="dbInfo2">—</small></div>
+      <div class="row" style="display:block"><span>自建服务器地址</span>
+        <input id="dbSrcIn" placeholder="留空=不用服务器，如 http://1.2.3.4/" style="width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:12px" onchange="setDbSrc(this.value)">
+      </div>
       <div class="row" onclick="toggleSw('fan')"><span>显示泛中V<small class="rsub">ChiliChill / 泠鸢 / 阿萨 / 动画PV曲等</small></span><span class="sw" id="swFan"></span></div>
       <div class="row" onclick="toggleSw('jp')"><span>显示日V<small class="rsub">日文声库歌姬的歌（推荐里不混入）</small></span><span class="sw" id="swJp"></span></div>
     </div>
@@ -674,7 +677,7 @@ window.addEventListener("scroll", function(){
     <div class="section-title"><div class="st"><i></i>关于</div></div>
     <div class="glass" style="overflow:hidden">
       <div class="row" onclick="checkUpdate()"><span>检查更新</span><small id="updState">›</small></div>
-      <div class="row"><span>中V音乐</span><small id="appVer">v1.55</small></div>
+      <div class="row"><span>中V音乐</span><small id="appVer">v1.56</small></div>
       <div class="row"><span>曲库</span><small id="dbInfo3">—</small></div>
       <div class="row"><span>最新收录</span><small id="dbMax">—</small></div>
     </div>
@@ -3564,7 +3567,10 @@ function spStore(fr){
 })();
 
 /* ---- 软件更新 ---- */
-var APP_VER = "1.55", _updUrl = "";
+var APP_VER = "1.56", _updUrl = "";
+var GH_SRC = ["https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/",
+              "https://cdn.jsdelivr.net/gh/huatangchunaa/zvmusic@master/",
+              "https://ghfast.top/https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/"];
 function cmpVer(a, b){
   var pa = String(a || "0").split("."), pb = String(b || "0").split(".");
   for(var i = 0; i < Math.max(pa.length, pb.length); i++){
@@ -3577,15 +3583,23 @@ function cmpVer(a, b){
 function appVerName(){ try{ var v = usdb.appVersion && usdb.appVersion(); if(v) return v; }catch(e){} return APP_VER; }
 function closeUpd(){ document.getElementById("updModal").classList.remove("on"); }
 function checkUpdate(){
-  var txt = "";
-  try{ if(window.usdb && usdb.fetchText) txt = usdb.fetchText(DB_SRC + "version.json"); }catch(e){}
-  if(!txt){ toast("连不上更新服务器"); return; }
+  var txt = "", base = "";
+  try{ if(DB_SRC && window.usdb && usdb.fetchText) txt = usdb.fetchText(DB_SRC + "version.json"); }catch(e){}
+  if(txt) base = DB_SRC;
+  if(!txt){
+    for(var gi = 0; gi < GH_SRC.length; gi++){
+      var t2 = "";
+      try{ t2 = usdb.fetchText(GH_SRC[gi] + "version.json"); }catch(e){ t2 = ""; }
+      if(t2 && t2.indexOf('"name"') >= 0){ txt = t2; base = GH_SRC[gi]; break; }
+    }
+  }
+  if(!txt){ toast("连不上更新源"); return; }
   var j = null; try{ j = JSON.parse(txt); }catch(e){}
   if(!j || !j.name){ toast("更新源格式不对"); return; }
   var cur = appVerName();
   var el = document.getElementById("updState");
   if(cmpVer(j.name, cur) <= 0){ toast("已是最新版本 v" + cur); if(el) el.textContent = "最新 ›"; return; }
-  _updUrl = DB_SRC + (j.file || "zvmusic_latest.apk");
+  _updUrl = base + (j.file || "apk/zvmusic-latest.apk");
   document.getElementById("updTitle").textContent = "发现新版本 v" + j.name;
   document.getElementById("updNote").innerHTML = esc(j.note || "新版本已发布").replace(/\n/g, "<br>") + (j.size ? "<br>大小 " + Math.round(j.size / 1024 / 1024 * 10) / 10 + " MB" : "");
   if(el) el.textContent = "有新版 v" + j.name + " ›";
@@ -3791,7 +3805,16 @@ function openDbUpd(){
   document.getElementById("dbModal").classList.add("on");
 }
 function closeDbUpd(){ document.getElementById("dbModal").classList.remove("on"); }
-var DB_SRC = "";   // 离线版：不依赖服务器；要连自建服务器可填 "http://你的服务器/"
+var DB_SRC = "";   // 离线版：不依赖服务器；可在 设置 里填自建服务器地址
+try{ DB_SRC = localStorage.getItem("dbSrc") || ""; }catch(e){}
+function setDbSrc(v){
+  v = String(v == null ? "" : v).trim();
+  if(v && v.indexOf("http") !== 0){ toast("要 http:// 或 https:// 开头"); return; }
+  if(v && v.slice(-1) !== "/") v += "/";
+  try{ localStorage.setItem("dbSrc", v); }catch(e){}
+  DB_SRC = v;
+  toast(v ? "已设服务器：" + v : "已关闭服务器");
+}
 function updateDbFromUrl(u){
   try{ if(window.usdb && usdb.updateDbFromUrl){ usdb.updateDbFromUrl(u); toast("开始下载曲库…"); return true; } }catch(e){}
   return false;

@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
 BT=/usr/lib/android-sdk/build-tools/debian
-OUT=build/zvmusic-v1.55.apk
+OUT=build/zvmusic-v1.56.apk
 
 rm -rf build
 mkdir -p build/classes build/dex build/gen

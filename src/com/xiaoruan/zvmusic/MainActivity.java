@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     private final java.util.HashMap<String, String> audioMetaCache = new java.util.HashMap<String, String>();
     private boolean mpEnded = false;
     private boolean mpPrepared = false;
+    private volatile boolean mpShouldPlay = false;
     private int pendingSeekMs = -1;
     private String cookieHeader = "";
     private String nowTitle = "";
@@ -1779,6 +1780,7 @@ public class MainActivity extends Activity {
                     try {
                         if (mp != null) { try { mp.release(); } catch (Exception e) {} mp = null; }
                         mpEnded = false;
+                        mpShouldPlay = true;
                         releaseAudioFx();
                         mp = new MediaPlayer();
                         mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
@@ -1796,7 +1798,7 @@ public class MainActivity extends Activity {
                                 // 等缓冲到一定进度再开始播；最多等 2.5s 兜底
                                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                                     @Override public void run() {
-                                        try { if (mp == m && !m.isPlaying()) { m.start(); applySpeedTo(m); mpPrepared = false; } } catch (Exception e) {}
+                                        try { if (mp == m && mpShouldPlay && !m.isPlaying()) { m.start(); applySpeedTo(m); mpPrepared = false; } } catch (Exception e) {}
                                     }
                                 }, 2500);
                             }
@@ -1804,7 +1806,7 @@ public class MainActivity extends Activity {
                         mp.setOnBufferingUpdateListener(new MediaPlayer.OnBufferingUpdateListener() {
                             @Override public void onBufferingUpdate(MediaPlayer m, int percent) {
                                 try {
-                                    if (percent >= 25 && mpPrepared && m == mp && !m.isPlaying()) {
+                                    if (percent >= 25 && mpPrepared && mpShouldPlay && m == mp && !m.isPlaying()) {
                                         m.start(); applySpeedTo(m); mpPrepared = false;
                                     }
                                 } catch (Exception e) {}
@@ -1833,6 +1835,7 @@ public class MainActivity extends Activity {
         public void pauseAudio() {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
+                    mpShouldPlay = false;
                     try { if (mp != null && mp.isPlaying()) mp.pause(); } catch (Exception e) {}
                 }
             });
@@ -1842,6 +1845,7 @@ public class MainActivity extends Activity {
         public void resumeAudio() {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
+                    mpShouldPlay = true;
                     try { if (mp != null && !mp.isPlaying()) mp.start(); } catch (Exception e) {}
                 }
             });
@@ -2346,6 +2350,7 @@ public class MainActivity extends Activity {
                         attachAudioFx();
                         File f = new File(new File(getExternalFilesDir(null), "music"), name);
                         mp.setDataSource(f.getAbsolutePath());
+                        mpShouldPlay = true;
                         mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                             @Override public void onCompletion(MediaPlayer m) {
                                 mpEnded = true;

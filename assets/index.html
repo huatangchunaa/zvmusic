@@ -677,7 +677,7 @@ window.addEventListener("scroll", function(){
     <div class="section-title"><div class="st"><i></i>关于</div></div>
     <div class="glass" style="overflow:hidden">
       <div class="row" onclick="checkUpdate()"><span>检查更新</span><small id="updState">›</small></div>
-      <div class="row"><span>中V音乐</span><small id="appVer">v1.56</small></div>
+      <div class="row"><span>中V音乐</span><small id="appVer">v1.57</small></div>
       <div class="row"><span>曲库</span><small id="dbInfo3">—</small></div>
       <div class="row"><span>最新收录</span><small id="dbMax">—</small></div>
     </div>
@@ -1838,11 +1838,30 @@ var _aFail = 0, _aSkip = 0;
 function startAudio(s, force){
   if(pvActive() && !force) return;
   _audioTok++;
+  var tok = _audioTok;
   audioReady = false;
   endGuardUntil = Date.now() + 1500;
   playing = false; prog = 0.32; endHandled = false; syncPlayUI(); drawProg();
+  if(window.usdb && usdb.getAudioAsync){
+    var rid = "ar" + tok + "_" + Date.now();
+    window._audioReq = { rid: rid, tok: tok, s: s };
+    try{ usdb.getAudioAsync(s.bvid, rid); }catch(e){}
+    return;
+  }
   var r = null;
   try{ if(window.usdb && usdb.getAudio){ r = JSON.parse(usdb.getAudio(s.bvid)); } }catch(e){ r = null; }
+  audioMetaGot(s, tok, r);
+}
+window.onAudioMeta = function(rid, json){
+  try{
+    var st = window._audioReq;
+    if(!st || st.rid !== rid || st.tok !== _audioTok) return;
+    var r = null; try{ r = JSON.parse(json); }catch(e){ r = null; }
+    audioMetaGot(st.s, st.tok, r);
+  }catch(e){}
+};
+function audioMetaGot(s, tok, r){
+  if(tok !== _audioTok) return;
   if(!r || !r.url){
     _aFail = (_aFail || 0) + 1;
     if(_aFail <= 5){
@@ -3567,7 +3586,7 @@ function spStore(fr){
 })();
 
 /* ---- 软件更新 ---- */
-var APP_VER = "1.56", _updUrl = "";
+var APP_VER = "1.57", _updUrl = "";
 var GH_SRC = ["https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/",
               "https://cdn.jsdelivr.net/gh/huatangchunaa/zvmusic@master/",
               "https://ghfast.top/https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/"];

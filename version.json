@@ -1,1 +1,1 @@
-{"name":"1.56","file":"apk/zvmusic-v1.56.apk","size":32857044,"note":"1.55 起内置爬虫、本地榜单；1.56 加服务器地址设置、GitHub 检查更新"}
+{"name":"1.57","file":"apk/zvmusic-v1.57.apk","size":32861140,"note":"切歌不再卡：取播放地址改异步，不阻塞界面"}

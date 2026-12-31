@@ -1693,6 +1693,25 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void getAudioAsync(final String bvid, final String reqId) {
+            new Thread(new Runnable() { @Override public void run() {
+                String res;
+                try {
+                    String cached = MainActivity.this.audioCacheGet(bvid);
+                    if (cached != null) res = cached;
+                    else {
+                        res = fetchAudioMeta(bvid);
+                        if (res == null) res = "{\"error\":\"fetch\"}";
+                        else MainActivity.this.audioCachePut(bvid, res);
+                    }
+                } catch (Exception e) { res = "{\"error\":\"fetch\"}"; }
+                try {
+                    evalJs("window.onAudioMeta&&window.onAudioMeta(" + JSONObject.quote(reqId) + "," + JSONObject.quote(res) + ")");
+                } catch (Exception e) {}
+            }}).start();
+        }
+
+        @JavascriptInterface
         public String getAudio(String bvid) {
             String cached = MainActivity.this.audioCacheGet(bvid);
             if (cached != null) return cached;

@@ -677,7 +677,7 @@ window.addEventListener("scroll", function(){
     <div class="section-title"><div class="st"><i></i>关于</div></div>
     <div class="glass" style="overflow:hidden">
       <div class="row" onclick="checkUpdate()"><span>检查更新</span><small id="updState">›</small></div>
-      <div class="row"><span>中V音乐</span><small id="appVer">v1.59</small></div>
+      <div class="row"><span>中V音乐</span><small id="appVer">v1.60</small></div>
       <div class="row"><span>曲库</span><small id="dbInfo3">—</small></div>
       <div class="row"><span>最新收录</span><small id="dbMax">—</small></div>
     </div>
@@ -3590,7 +3590,7 @@ function spStore(fr){
 })();
 
 /* ---- 软件更新 ---- */
-var APP_VER = "1.59", _updUrl = "";
+var APP_VER = "1.60", _updUrl = "";
 var GH_SRC = ["https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/",
               "https://cdn.jsdelivr.net/gh/huatangchunaa/zvmusic@master/",
               "https://ghfast.top/https://raw.githubusercontent.com/huatangchunaa/zvmusic/master/"];
@@ -4925,6 +4925,7 @@ petSync();
 applyLibs();
 fxApply();
 refreshNav();
+(function(){ try{ var d=document.getElementById("dbSrcIn"); if(d && DB_SRC) d.value=DB_SRC; }catch(e){} })();
 buildIconSets();
 applyDefaultSinger();
 try{ document.getElementById("mini").style.display = "none"; }catch(e){}

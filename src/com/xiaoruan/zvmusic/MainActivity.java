@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
     private long floatExtPos = -1, floatExtTs = 0;
     private boolean floatExtPlaying = false;
     private long[] floatLineT = null;
+    private long flSyncAt = 0;
     private long[] floatLineE = null;
     private String[] floatLineTxt = null;
     private int floatLineIdx = -2;
@@ -1338,6 +1339,11 @@ public class MainActivity extends Activity {
     private final Runnable floatTicker = new Runnable() {
         @Override public void run() {
             try {
+                long _now = SystemClock.uptimeMillis();
+                if (floatTv != null && _now - flSyncAt > 2000) {
+                    flSyncAt = _now;
+                    try { if (webView != null) webView.evaluateJavascript("(function(){try{if(window.pushFloatLines)pushFloatLines();}catch(e){}})()", null); } catch (Exception e) {}
+                }
                 if (floatTv != null) {
                     boolean hasLines = (mp != null && floatLineTxt != null && floatLineTxt.length > 0);
                     int idx = -1;
@@ -2963,8 +2969,13 @@ public class MainActivity extends Activity {
                     if (a.length() >= 3) { ts[i] = a.optLong(0); es[i] = a.optLong(1); tx[i] = a.optString(2, ""); }
                     else { ts[i] = a.optLong(0); es[i] = 0; tx[i] = a.optString(1, ""); }
                 }
-                floatLineT = ts; floatLineE = es; floatLineTxt = tx; floatLineIdx = -2;
-                if (floatTv != null) { floatTv.setText(nowTitle == null ? "" : nowTitle); }
+                boolean _same = (floatLineTxt != null && java.util.Arrays.equals(floatLineTxt, tx) && java.util.Arrays.equals(floatLineT, ts));
+                if (!_same) {
+                    floatLineT = ts; floatLineE = es; floatLineTxt = tx; floatLineIdx = -2;
+                    if (floatTv != null) { floatTv.setText(nowTitle == null ? "" : nowTitle); }
+                } else {
+                    floatLineE = es;
+                }
             } catch (Exception e) { floatLineT = null; floatLineTxt = null; floatLineE = null; }
         }
 
